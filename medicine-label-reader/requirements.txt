@@ -1,0 +1,10 @@
+# Python packages for the Medicine Label Reader
+# Install with:  pip install -r requirements.txt
+#
+# NOTE: Tesseract OCR itself is a separate program and is NOT installed by pip.
+# See README.md, step 2.
+
+Flask>=3.0          # web application (upload page, results, PDF download)
+pytesseract>=0.3.10 # Python connector to the Tesseract OCR program
+Pillow>=10.4        # image loading and clean-up before OCR
+reportlab>=4.0      # PDF report generation

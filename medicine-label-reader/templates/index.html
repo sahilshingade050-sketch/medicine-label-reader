@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Read a medicine label</h1>
+  <p class="lead">Upload a photo of the composition on a medicine strip, box or bottle. The app reads the text,
+    finds each component in the local database, and gives you a PDF with its ideal dose and overdose effect.</p>
+</section>
+
+{% if not tesseract_ok %}
+<div class="flash flash-error">
+  Tesseract OCR was not found on this computer. Install it first (README.md, step 2), then restart the app.
+</div>
+{% endif %}
+
+<form class="card upload" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" id="upload-form">
+  <label class="dropzone" id="dropzone" for="image">
+    <input type="file" name="image" id="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+    <img id="preview" alt="" hidden>
+    <span class="dz-text" id="dz-text">
+      <strong>Choose an image</strong> or drag it here
+      <small>PNG or JPEG, up to 10 MB</small>
+    </span>
+  </label>
+  <button class="btn" type="submit" id="submit-btn">Read label and create PDF</button>
+</form>
+
+<ol class="steps">
+  <li><span>1</span>Upload the label image</li>
+  <li><span>2</span>Tesseract OCR extracts the text</li>
+  <li><span>3</span>Components are matched with the local database ({{ medicine_count }} medicines)</li>
+  <li><span>4</span>Download the PDF with name, ideal dose and overdose effect</li>
+</ol>
+
+<p class="hint">Tip: crop the photo to the "Composition" part of the label, keep it flat and well lit, and avoid glare on foil strips.
+  Sample images are in the <code>sample_images</code> folder.</p>
+
+<script>
+  const input = document.getElementById("image");
+  const zone = document.getElementById("dropzone");
+  const preview = document.getElementById("preview");
+  const text = document.getElementById("dz-text");
+  const form = document.getElementById("upload-form");
+  const btn = document.getElementById("submit-btn");
+
+  function showPreview(file) {
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+    text.innerHTML = "<strong>" + file.name + "</strong><small>Click to choose a different image</small>";
+  }
+  input.addEventListener("change", () => showPreview(input.files[0]));
+  ["dragenter", "dragover"].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove("over"); }));
+  zone.addEventListener("drop", ev => {
+    if (ev.dataTransfer.files.length) { input.files = ev.dataTransfer.files; showPreview(input.files[0]); }
+  });
+  form.addEventListener("submit", () => { btn.disabled = true; btn.textContent = "Reading label..."; });
+</script>
+{% endblock %}

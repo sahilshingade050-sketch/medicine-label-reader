@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Result - Medicine Label Reader{% endblock %}
+{% block content %}
+<section class="result-head">
+  <div>
+    <h1>{{ components|length }} component{{ '' if components|length == 1 else 's' }} found</h1>
+    <p class="muted">From <strong>{{ original_name }}</strong></p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('download_report', filename=pdf_name) }}">Download PDF report</a>
+    <a class="btn btn-ghost" href="{{ url_for('index') }}">Scan another label</a>
+  </div>
+</section>
+
+<div class="result-grid">
+  <aside class="card image-card">
+    <img src="{{ url_for('uploaded_image', filename=image_name) }}" alt="Uploaded medicine label">
+  </aside>
+
+  <section>
+    {% if components %}
+      {% for c in components %}
+      <article class="card component">
+        <header>
+          <h2>{{ c.name }}</h2>
+          {% if c.strength %}<span class="pill">On label: {{ c.strength }}</span>{% endif %}
+        </header>
+        <dl>
+          <dt>Ideal dose</dt>
+          <dd>{{ c.ideal_dose }}</dd>
+          <dt>Overdose effect</dt>
+          <dd>{{ c.overdose_effect }}</dd>
+        </dl>
+        <p class="matched">Read as: "{{ c.matched_text }}"{% if c.score < 1 %} (closest match {{ (c.score * 100)|round|int }}%){% endif %}</p>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="card empty">
+        <h2>No known components found</h2>
+        <p>The text was read, but none of it matched a medicine in the local database. Try a sharper photo
+          of the composition section, or <a href="{{ url_for('medicines') }}">add the component to the database</a>.</p>
+      </div>
+    {% endif %}
+
+    <details class="card ocr">
+      <summary>Text extracted by OCR</summary>
+      <pre>{{ ocr_text or "No text could be read from this image." }}</pre>
+    </details>
+  </section>
+</div>
+{% endblock %}

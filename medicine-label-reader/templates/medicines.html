@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Medicine database - Medicine Label Reader{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Medicine database</h1>
+  <p class="lead">{{ medicines|length }} medicines stored locally in <code>data/medicines.db</code>.
+    The app matches label text against each name and its other spellings.</p>
+</section>
+
+<details class="card add-form">
+  <summary>Add or update a medicine</summary>
+  <form method="post" action="{{ url_for('medicines') }}">
+    <label>Name <input name="name" required placeholder="e.g. Paracetamol"></label>
+    <label>Other spellings (separate with ;) <input name="aliases" placeholder="e.g. acetaminophen; paracetamol ip"></label>
+    <label>Ideal dose <textarea name="ideal_dose" rows="2" required></textarea></label>
+    <label>Overdose effect <textarea name="overdose_effect" rows="2" required></textarea></label>
+    <label>Source (link or reference) <input name="source" placeholder="e.g. https://www.nhs.uk/medicines/..."></label>
+    <button class="btn" type="submit">Save medicine</button>
+    <p class="hint">Saving a name that already exists updates that medicine.</p>
+  </form>
+</details>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Ideal dose</th><th>Overdose effect</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for m in medicines %}
+      <tr>
+        <td>
+          <strong>{{ m.name }}</strong>
+          {% if m.aliases %}<div class="muted small">{{ m.aliases }}</div>{% endif %}
+          {% if m.source %}<a class="small" href="{{ m.source }}" target="_blank" rel="noopener">Source</a>{% endif %}
+        </td>
+        <td>{{ m.ideal_dose }}</td>
+        <td>{{ m.overdose_effect }}</td>
+        <td>
+          <form method="post" action="{{ url_for('delete_medicine', medicine_id=m.id) }}"
+                onsubmit="return confirm('Delete this medicine from the database?');">
+            <button class="link-btn" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
